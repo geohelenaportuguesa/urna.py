@@ -1,0 +1,169 @@
+# ==============================
+# URNA ELETRÔNICA - PYTHON
+# Projeto Integrador
+# ==============================
+
+prefeitos = {}
+vereadores = {}
+
+votos_prefeito = {}
+votos_vereador = {}
+
+votacao_ativa = False
+
+
+def cadastrar_candidatos():
+    print("\n=== CADASTRO PREFEITO (mínimo 3) ===")
+    for i in range(3):
+        nome = input("Nome do prefeito: ")
+        numero = input("Número: ")
+        prefeitos[numero] = nome
+        votos_prefeito[numero] = 0
+
+    print("\n=== CADASTRO VEREADOR (mínimo 10) ===")
+    for i in range(10):
+        nome = input("Nome do vereador: ")
+        numero = input("Número: ")
+        vereadores[numero] = nome
+        votos_vereador[numero] = 0
+
+    print("\nCandidatos cadastrados com sucesso!\n")
+
+
+def zerar_urna():
+    print("\n=== ZERÉSIMA ===")
+
+    print("\nPrefeitos:")
+    for num, nome in prefeitos.items():
+        print(f"{nome} ({num}) - 0 votos")
+
+    print("\nVereadores:")
+    for num, nome in vereadores.items():
+        print(f"{nome} ({num}) - 0 votos")
+
+
+def votar_prefeito():
+    print("\n=== VOTAÇÃO PREFEITO ===")
+    for num, nome in prefeitos.items():
+        print(f"{num} - {nome}")
+
+    voto = input("Digite o número do candidato: ")
+
+    if voto in votos_prefeito:
+        votos_prefeito[voto] += 1
+        print("Voto computado com sucesso!")
+    else:
+        print("Voto inválido!")
+
+
+def votar_vereador():
+    print("\n=== VOTAÇÃO VEREADOR ===")
+    for num, nome in vereadores.items():
+        print(f"{num} - {nome}")
+
+    voto = input("Digite o número do candidato: ")
+
+    if voto in votos_vereador:
+        votos_vereador[voto] += 1
+        print("Voto computado com sucesso!")
+    else:
+        print("Voto inválido!")
+
+
+def pos_voto():
+    while True:
+        print("\nFinalizar a votação ou continuar?")
+        print("1 - Continuar")
+        print("2 - Finalizar")
+
+        opcao = input("Escolha: ")
+
+        if opcao == "1":
+            return "continuar"
+        elif opcao == "2":
+            return "finalizar"
+        else:
+            print("Opção inválida!")
+
+
+def apurar_prefeito():
+    print("\n=== RESULTADO PREFEITO ===")
+
+    maior = max(votos_prefeito.values())
+    vencedores = [n for n, v in votos_prefeito.items() if v == maior]
+
+    if len(vencedores) > 1:
+        print("EMPATE! Segundo turno entre:")
+        for v in vencedores:
+            print(prefeitos[v])
+    else:
+        print("VENCEDOR:")
+        print(prefeitos[vencedores[0]])
+
+
+def apurar_vereador():
+    print("\n=== RESULTADO VEREADORES (TOP 3) ===")
+
+    ordenados = sorted(votos_vereador.items(), key=lambda x: x[1], reverse=True)
+
+    count = 0
+    for num, votos in ordenados:
+        if votos > 0 and count < 3:
+            print(f"{vereadores[num]} - {votos} votos")
+            count += 1
+
+
+def apuracao_final():
+    apurar_prefeito()
+    apurar_vereador()
+
+
+def iniciar_votacao():
+    global votacao_ativa
+    votacao_ativa = True
+
+    while votacao_ativa:
+        print("\n=== VOTAÇÃO ===")
+        print("1 - Prefeito")
+        print("2 - Vereador")
+
+        opcao = input("Escolha: ")
+
+        if opcao == "1":
+            votar_prefeito()
+        elif opcao == "2":
+            votar_vereador()
+        else:
+            print("Opção inválida!")
+            continue
+
+        acao = pos_voto()
+
+        if acao == "finalizar":
+            votacao_ativa = False
+
+
+def menu_inicial():
+    cadastrar_candidatos()
+
+    while True:
+        print("\n===== URNA ELETRÔNICA =====")
+        print("1 - Imprimir Zerésima")
+        print("2 - Iniciar Votação")
+        print("3 - Sair")
+
+        opcao = input("Escolha: ")
+
+        if opcao == "1":
+            zerar_urna()
+        elif opcao == "2":
+            iniciar_votacao()
+            apuracao_final()
+        elif opcao == "3":
+            print("Encerrando...")
+            break
+        else:
+            print("Opção inválida!")
+
+
+menu_inicial()
